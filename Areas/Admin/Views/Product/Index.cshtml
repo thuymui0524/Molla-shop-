@@ -1,0 +1,171 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLTE.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách sản phẩm</h3>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <table id="products" class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Thương hiệu</th>
+                    <th>Ngày tạo</th>
+                    <th>Người tạo</th>
+                    <th style="width: 20px"></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+    <!-- /.card-body -->
+</div>
+<div class="modal fade" id="modal-product-category">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Chuyên mục sản phẩm</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">Đánh dấu trực tiếp vào hộp kiểm, hành động sẽ tự động được lưu lại !</p>
+                <form method="post" action="">
+                    <input type="hidden" name="ProductId" id="ProductId" />
+                    @{
+                        List<Molla.Models.Category> Categories = (List<Molla.Models.Category>)ViewBag.Categories;
+                        foreach (var item in Categories)
+                        {
+                            <div class="form-check">
+                                <input class="mr-2" value="@item.Id" type="checkbox" />
+                                <label class="form-check-label">@item.Name</label>
+                            </div>
+                        }
+                    }
+
+                </form>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+@section Css{
+    <link rel="stylesheet" href="/Areas/Admin/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="/Areas/Admin/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
+    <link rel="stylesheet" href="/Areas/Admin/plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
+}
+
+@section Js{
+    <script src="/Areas/Admin/plugins/datatables/jquery.dataTables.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-responsive/js/responsive.bootstrap4.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-buttons/js/dataTables.buttons.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-buttons/js/buttons.bootstrap4.min.js"></script>
+    <script src="/Areas/Admin/plugins/jszip/jszip.min.js"></script>
+    <script src="/Areas/Admin/plugins/pdfmake/pdfmake.min.js"></script>
+    <script src="/Areas/Admin/plugins/pdfmake/vfs_fonts.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-buttons/js/buttons.html5.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-buttons/js/buttons.print.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-buttons/js/buttons.colVis.min.js"></script>
+    <script>
+        $(function () {
+            var table = $("#products").DataTable({
+                "processing": true,
+                "serverSide": true,
+                "ajax": {
+                    "url": "/Admin/Product/getProducts",
+                    "type": "POST",
+                    "dataType": "json"
+                },
+                "columnDefs": [
+                    {
+                        "targets": [0],
+                        "visible": false
+                    },
+                    {
+                        "targets": ["_all"],
+                        "orderable": false
+                    }
+                ],
+                "columns": [
+                    { "data": "Id" },
+                    {
+                        "data": "Name", "render": function (data, type, row, meta) {
+                            return "<img src='/assets/images/products/" + row.Picture + "' class='img-circle img-size-32 mr-2' /> <a target='_blank' href='/Product/Details/"+ row.Id +"'>" + row.Name + "</a>";
+                        }
+                    },
+                    {
+                        "data": "BrandName"
+                    },
+                    {
+                        "data": "CreatedDate", "render": function (value) {
+                            if (value === null) return "";
+                            return moment(value).format('DD-MM-yyyy');
+                        }
+                    },
+                    { "data": "MemberName" },
+                    {
+                        "render": function (data, type, row, meta) {
+                            return "<button type='button' class='btn dropdown-toggle float-right' data-toggle='dropdown'><i class='fas fa-align-right'></i></button><div class='dropdown-menu'><a class='dropdown-item editProduct' data-id='" + row.Id + "' href='#'><i class='fas fa-pencil-alt text-primary pr-3'></i>Cập nhật</a> <a class='dropdown-item removeProduct' data-id='" + row.Id + "' href='#'><i class='fas fa-trash text-danger pr-3'></i>Xóa</a> <div class='dropdown-divider'></div><a data-toggle='modal' data-target='#modal-product-category' class='dropdown-item ProductCategory' data-id='" + row.Id + "' href='#'><i class='fas fa-shopping-bag text-success pr-3'></i>Chuyên mục</a><a class='dropdown-item ProductPrice' data-id='" + row.Id + "' href='/Admin/Price/Index?Id="+ row.Id +"'><i class='fab fa-btc text-success pr-3'></i>Giá</a><a class='dropdown-item ProductVoting' data-id='" + row.Id + "' href='#'><i class='fas fa-bullhorn text-success pr-3'></i>Bình chọn</a></div>";
+                        }
+                    }
+                ]
+            });
+
+            new $.fn.dataTable.Buttons(table, {
+                buttons: [{
+                    text: 'Thêm sản phẩm',
+                    attr: { class: 'btn btn-primary float-left ml-3' },
+                    action: function (e, dt, node, config) {
+                        window.location = "/Admin/Product/Edit";
+                    }
+                }]
+            });
+            table.buttons().container().appendTo($(".dataTables_length", table.table().container()));
+            $(document).on("click", "#products .editProduct", function (e) {
+                e.preventDefault();
+                var id = $(this).data("id");
+                window.location = "/Admin/Product/Edit/" + id;
+            })
+            $(document).on("click", "#products .removeProduct", function (e) {
+                e.preventDefault();
+                if (confirm("Xác nhận xóa??")) {
+                    var id = $(this).data("id");
+                    window.location = "/Admin/Product/Remove/" + id;
+                }
+            })
+            $(document).on("click", "#products .ProductCategory", function (e) {
+                var productId = $(this).data("id");
+                $("#ProductId").val(productId);
+                $(".form-check input").attr("checked", false);
+                $.get("/Admin/Product/getCategoriesChecked",
+                    {
+                        productId: productId
+                    }, function (items) {
+                        for (let i = 0; i < items.length; i++) {
+                            $(".form-check input[value='" + items[i] + "']").attr("checked", true);
+                        }
+                    })
+            })
+            //save productCategory
+            $(document).on("change", ".form-check input", function (e) {
+                var categoryId = $(this).val();
+                $.get("/Admin/Product/saveCategory", {
+                    productId: $("#ProductId").val(),
+                    categoryId: categoryId
+                }, function (item) {
+                })
+            });
+        });
+    </script>
+}

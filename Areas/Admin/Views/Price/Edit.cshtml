@@ -1,0 +1,45 @@
+﻿@model Molla.Models.Product_Price
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLTE.cshtml";
+}
+
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Thông tin đơn giá</h3>
+    </div>
+    <!-- /.card-header -->
+    <!-- form start -->
+    <form action="/Admin/Price/Save" method="post" enctype="multipart/form-data">
+        <div class="card-body">
+            <input type="hidden" name="Id" value="@Model.Id" />
+            <input type="hidden" name="ProductId" value="@Model.ProductId" />
+            <div class="form-group">
+                <label for="ColorId">Màu sắc</label>
+                @Html.DropDownList("ColorId", (SelectList)ViewBag.Color, new { @class = "form-control" })
+            </div>
+            <div class="form-group">
+                <label for="SizeId">Kích thước</label>
+                @Html.DropDownList("SizeId", (SelectList)ViewBag.Size, new { @class = "form-control" })
+            </div>
+            <div class="form-group">
+                <label for="Price">Đơn giá</label>
+                <input type="number" name="Price" value="@Model.Price" class="form-control"/>
+            </div>
+            <div class="form-group">
+                <label for="Picture">Hình ảnh</label>
+                <input type="file" name="Picture" class="form-control"/>
+            </div>
+            <div class="form-group">
+                <label for="Amount">Số lượng</label>
+                <input type="number" name="Amount" value="@Model.Amount" class="form-control" />
+            </div>
+        </div>
+        <!-- /.card-body -->
+
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary">Lưu</button>
+        </div>
+    </form>
+</div>
+

@@ -1,0 +1,123 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Molla02.cshtml";
+}
+
+<main class="main">
+    <div class="page-header text-center" style="background-image: url('assets/images/page-header-bg.jpg')">
+        <div class="container">
+            <h1 class="page-title">Tin tức<span>Tin mới nhất</span></h1>
+        </div><!-- End .container -->
+    </div><!-- End .page-header -->
+    <nav aria-label="breadcrumb" class="breadcrumb-nav mb-3">
+        <div class="container">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "News")">Tin tức</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Tin mới nhất</li>
+            </ol>
+        </div><!-- End .container -->
+    </nav><!-- End .breadcrumb-nav -->
+
+    <div class="page-content">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-9">
+                    @{
+                        List<List<string>> news = (List<List<string>>)ViewBag.News;
+                        foreach (var item in news)
+                        {
+                            <article class="entry entry-list">
+                                <div class="row align-items-center">
+                                    <div class="col-md-5">
+                                        <figure class="entry-media">
+                                            <a href="@Url.Action("Details", "News", new { Id = item[7]})">
+                                                <img src="/assets/images/news/@item[0]" alt="image desc">
+                                            </a>
+                                        </figure><!-- End .entry-media -->
+                                    </div><!-- End .col-md-5 -->
+
+                                    <div class="col-md-7">
+                                        <div class="entry-body">
+                                            <div class="entry-meta">
+                                                <span class="entry-author">
+                                                    đăng bởi <a href="#">@item[1]</a>
+                                                </span>
+                                                <span class="meta-separator">|</span>
+                                                <a href="#">@item[2]</a>
+                                                <span class="meta-separator">|</span>
+                                                <a href="#">@item[3] bình luận</a>
+                                            </div><!-- End .entry-meta -->
+
+                                            <h2 class="entry-title">
+                                                <a href="@Url.Action("Details", "News", new { Id = item[7]})">@item[4]</a>
+                                            </h2><!-- End .entry-title -->
+
+                                            <div class="entry-cats">
+                                                thuộc <a href="#">@item[5]</a>
+                                            </div><!-- End .entry-cats -->
+
+                                            <div class="entry-content">
+                                                <div>@item[6] ... </div>
+                                                <a href="@Url.Action("Details", "News", new { Id = item[7]})" class="read-more">Xem chi tiết</a>
+                                            </div><!-- End .entry-content -->
+                                        </div><!-- End .entry-body -->
+                                    </div><!-- End .col-md-7 -->
+                                </div><!-- End .row -->
+                            </article>
+                        }
+                    }
+                    @{
+                        int CurrentPage = 1;
+                        if (Request.QueryString["Page"] != null)
+                        {
+                            CurrentPage = int.Parse(Request.QueryString["Page"]);
+                        }
+                        var currentRouteValues = new RouteValueDictionary(Url.RequestContext.RouteData.Values);
+                        var queryString = Request.QueryString;
+                        foreach (var key in queryString.AllKeys)
+                        {
+                            currentRouteValues.Add(key, queryString[key]);
+                        }
+                        currentRouteValues["Page"] = 1;
+                    }
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination">
+                            <li class="page-item @(CurrentPage==1?"disabled": "")">
+                                <a class="page-link page-link-prev" href="@Url.RouteUrl(currentRouteValues)" aria-label="Previous" tabindex="-1" aria-disabled="true">
+                                    <span aria-hidden="true"><i class="icon-long-arrow-left"></i></span>Trước
+                                </a>
+                            </li>
+                            @{                          
+                                int TotalPage = (int)ViewBag.TotalPage;
+                                int start = 1, end = TotalPage;
+                                if(CurrentPage - 2 > 1)
+                                {
+                                    start = CurrentPage - 2;
+                                }
+                                if(CurrentPage + 2 < TotalPage)
+                                {
+                                    end = CurrentPage + 2;
+                                }
+                                for (int i = start; i <= end; i++)
+                                {
+                                    currentRouteValues["Page"] = i;
+                                    <li class="page-item @(CurrentPage==i?"active": "")"><a class="page-link" href="@Url.RouteUrl(currentRouteValues)">@i</a></li>
+                                }
+                                currentRouteValues["Page"] = TotalPage;
+                            }
+                            <li class="page-item @(CurrentPage==TotalPage?"disabled": "")">
+                                <a class="page-link page-link-next" href="@Url.RouteUrl(currentRouteValues)" aria-label="Next">
+                                    Sau <span aria-hidden="true"><i class="icon-long-arrow-right"></i></span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div><!-- End .col-lg-9 -->
+
+                @Html.Action("RightMenu", "News")
+            </div><!-- End .row -->
+        </div><!-- End .container -->
+    </div><!-- End .page-content -->
+</main>

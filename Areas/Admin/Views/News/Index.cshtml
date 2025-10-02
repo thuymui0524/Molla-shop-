@@ -1,0 +1,110 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLTE.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">DataTable with default features</h3>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <table id="news" class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tiêu đề</th>
+                    <th>Ngày tạo</th>
+                    <th>Người tạo</th>
+                    <th style="width: 20px"></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>            
+        </table>
+    </div>
+    <!-- /.card-body -->
+</div>
+@section Css{
+    <link rel="stylesheet" href="/Areas/Admin/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="/Areas/Admin/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
+    <link rel="stylesheet" href="/Areas/Admin/plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
+}
+
+@section Js{
+    <script src="/Areas/Admin/plugins/datatables/jquery.dataTables.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-responsive/js/responsive.bootstrap4.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-buttons/js/dataTables.buttons.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-buttons/js/buttons.bootstrap4.min.js"></script>
+    <script src="/Areas/Admin/plugins/jszip/jszip.min.js"></script>
+    <script src="/Areas/Admin/plugins/pdfmake/pdfmake.min.js"></script>
+    <script src="/Areas/Admin/plugins/pdfmake/vfs_fonts.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-buttons/js/buttons.html5.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-buttons/js/buttons.print.min.js"></script>
+    <script src="/Areas/Admin/plugins/datatables-buttons/js/buttons.colVis.min.js"></script>
+    <script>
+        $(function () {            
+            var table = $("#news").DataTable({
+                "processing": true,
+                "serverSide": true,              
+                "ajax": {
+                    "url": "/Admin/News/getNews",
+                    "type": "POST",
+                    "dataType": "json"
+                },
+                "columnDefs": [
+                    {
+                        "targets": [0],
+                        "visible": false
+                    }
+                ],
+                "columns": [
+                    { "data": "Id" },
+                    {
+                        "data": "Title", "render": function (data, type, row, meta) {
+                            return "<a href='/Admin/News/Edit/"+ row.Id +"'>"+ row.Title +"</a>";
+                         }
+                    },
+                    {
+                        "data": "CreatedDate", "render": function (value) {
+                            if (value === null) return "";
+                            return moment(value).format('DD-MM-yyyy');
+                        }
+                    },
+                    { "data": "MemberName" },
+                    {
+                        "render": function (data, type, row, meta) {
+                            return "<button type='button' class='btn dropdown-toggle float-right' data-toggle='dropdown'><i class='fas fa-align-right'></i></button><div class='dropdown-menu'><a class='dropdown-item editNews' data-id='"+ row.Id +"' href='#'><i class='fas fa-pencil-alt text-primary pr-3'></i>Cập nhật</a> <a class='dropdown-item removeNews' data-id='"+ row.Id +"' href='#'><i class='fas fa-trash text-danger pr-3'></i>Xóa</a></div>";
+                        }
+                    }
+                ]
+            });
+     
+            new $.fn.dataTable.Buttons(table, {
+                buttons: [{
+                    text: 'Thêm tin tức',
+                    attr: { class: 'btn btn-primary float-left ml-3' },
+                    action: function (e, dt, node, config) {
+                        window.location = "/Admin/News/Edit";
+                    }
+                }]
+            });
+            table.buttons().container().appendTo($(".dataTables_length", table.table().container()));
+            $(document).on("click", "#news .editNews", function (e) {
+                e.preventDefault();
+                var id = $(this).data("id");
+                window.location = "/Admin/News/Edit/" + id;
+            })
+            $(document).on("click", "#news .removeNews", function (e) {
+                e.preventDefault();
+                if (confirm("Xác nhận xóa??")) {
+                    var id = $(this).data("id");
+                    window.location = "/Admin/News/Remove/" + id;
+                }
+            })
+        });
+    </script>
+}

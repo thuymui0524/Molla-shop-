@@ -1,0 +1,68 @@
+﻿@model Molla.Models.Product
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLTE.cshtml";
+}
+
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Sản phẩm</h3>
+    </div>
+    <!-- /.card-header -->
+    <!-- form start -->
+    <form action="/Admin/Product/Save" method="post" enctype="multipart/form-data">
+        <div class="card-body">
+            <input type="hidden" name="Id" value="@Model.Id" />
+            <div class="form-group">
+                <label for="Name">Tên sản phẩm</label>
+                <input type="text" class="form-control" id="Name" name="Name" value="@Model.Name" placeholder="Nhập tên sản phẩm">
+            </div>
+            <div class="form-group">
+                <label for="Description">Mô tả ngắn</label>
+                <textarea class="form-control summernote" id="Description" name="Description">@Model.Description</textarea>
+            </div>
+            <div class="form-group">
+                <label for="Information">Thông tin chung</label>
+                <textarea class="form-control summernote" id="Information" name="Information">@Model.Information</textarea>
+            </div>
+            <div class="form-group">
+                <label for="Additional">Thông tin bổ sung</label>
+                <textarea class="form-control summernote" id="Additional" name="Additional">@Model.Additional</textarea>
+            </div>
+            <div class="form-group">
+                <label for="Shipping">Vận chuyển</label>
+                <textarea class="form-control summernote" id="Shipping" name="Shipping">@Model.Shipping</textarea>
+            </div>
+            <div class="form-group">
+                <label for="Picture">Hình đại diện</label>
+                <div class="input-group">
+                    <div class="custom-file">
+                        <input type="file" multiple class="form-control" id="Picture" name="files">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="BrandId">Thương hiệu</label>
+                @Html.DropDownList("BrandId", (SelectList)ViewBag.Brands, "Chọn thương hiệu", new { @class="form-control" })
+            </div>
+        </div>
+        <!-- /.card-body -->
+
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary">Lưu</button>
+        </div>
+    </form>
+</div>
+@section Css{
+    <link rel="stylesheet" href="/Areas/Admin/plugins/summernote/summernote-bs4.min.css">
+}
+@section Js{
+    <script src="/Areas/Admin/plugins/summernote/summernote-bs4.min.js"></script>
+    <script>
+        $(function () {
+            // Summernote
+            $('.summernote').summernote()
+        })
+    </script>
+}
+
